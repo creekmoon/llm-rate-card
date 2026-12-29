@@ -1,0 +1,543 @@
+{
+  "schema": 2,
+  "currency": "USD",
+  "unit": "million-tokens",
+  "staleAfterDays": 30,
+  "note": "维护期来源与覆盖配置（非对外数据产物）。sourceId 是稳定的维护期来源标识，不进入 CSV；vendors 登记厂商官方定价页、生命周期页、价格产品归属、解析方式与参考源第一方白名单，productSources 登记跨厂商产品价来源；vendorChecks 只记录真实扫描并人工复核过的日期、页面与型号，不得凭空填写。",
+  "vendors": [
+    {
+      "vendor": "openai",
+      "sourceId": "openai.pricing",
+      "label": "OpenAI（GPT / Codex）",
+      "required": true,
+      "officialPages": [
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "lifecycleSources": [
+        {
+          "sourceId": "openai.lifecycle",
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "fetchMode": "markdown",
+          "parser": "openai-deprecations"
+        }
+      ],
+      "priceProducts": [
+        "openai-api"
+      ],
+      "fetchMode": "markdown",
+      "parser": "openai",
+      "idPattern": "\\b(?:gpt|codex|chatgpt|o[0-9])-[A-Za-z0-9][A-Za-z0-9.\\-]*\\b",
+      "ignore": "-(?:tts|audio|image|video|embedding|realtime|transcribe|search)(?:-|$)|-(?:law|healthcare|cyber)(?:-|$)|-\\d{4}-\\d{2}-\\d{2}$",
+      "firstParty": {
+        "litellmProviders": [
+          "openai"
+        ],
+        "litellmSourceDomains": [
+          "openai.com"
+        ],
+        "modelsDevProviders": [
+          "openai"
+        ]
+      }
+    },
+    {
+      "vendor": "anthropic",
+      "sourceId": "anthropic.pricing",
+      "label": "Anthropic（Claude）",
+      "required": true,
+      "officialPages": [
+        "https://platform.claude.com/docs/en/about-claude/pricing"
+      ],
+      "lifecycleSources": [
+        {
+          "sourceId": "anthropic.lifecycle",
+          "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+          "fetchMode": "markdown",
+          "parser": "anthropic-deprecations"
+        }
+      ],
+      "priceProducts": [
+        "anthropic-api"
+      ],
+      "fetchMode": "markdown",
+      "parser": "anthropic",
+      "idPattern": "\\bclaude-[a-z0-9][a-z0-9.\\-]*\\b",
+      "ignore": "^claude-(?:managed-agents|console|consumption|models|open-as|connect-to|academy|tag-api|usage)|claude-mythos",
+      "firstParty": {
+        "litellmProviders": [
+          "anthropic"
+        ],
+        "litellmSourceDomains": [
+          "anthropic.com",
+          "claude.com"
+        ],
+        "modelsDevProviders": [
+          "anthropic"
+        ]
+      }
+    },
+    {
+      "vendor": "google",
+      "sourceId": "google.pricing",
+      "label": "Google（Gemini）",
+      "required": true,
+      "officialPages": [
+        "https://ai.google.dev/gemini-api/docs/pricing"
+      ],
+      "lifecycleSources": [
+        {
+          "sourceId": "google.lifecycle",
+          "url": "https://ai.google.dev/gemini-api/docs/deprecations",
+          "fetchMode": "html",
+          "parser": "google-deprecations"
+        }
+      ],
+      "priceProducts": [
+        "google-api"
+      ],
+      "fetchMode": "google-markdown-html",
+      "parser": "google",
+      "idPattern": "\\bgemini-[a-z0-9][a-z0-9.\\-]*\\b",
+      "ignore": "-(?:tts|audio|image|video|embedding|live|transcribe|robotics|decision|banana|computer-use)(?:-|$)|^(?:gemini-live|gemini-omni|gemini-genie)|^gemini-(?:api-docs|enterprise-agent|4-caching)|^genie-",
+      "firstParty": {
+        "litellmProviders": [
+          "gemini"
+        ],
+        "litellmSourceDomains": [
+          "google.dev",
+          "google.com"
+        ],
+        "modelsDevProviders": [
+          "google"
+        ]
+      }
+    },
+    {
+      "vendor": "deepseek",
+      "sourceId": "deepseek.pricing",
+      "label": "DeepSeek",
+      "required": true,
+      "officialPages": [
+        "https://api-docs.deepseek.com/quick_start/pricing"
+      ],
+      "priceProducts": [
+        "deepseek-api"
+      ],
+      "fetchMode": "markdown",
+      "parser": "deepseek",
+      "idPattern": "\\bdeepseek-[a-z0-9][a-z0-9.\\-]*\\b",
+      "ignore": "^deepseek-(?:api|platform)",
+      "firstParty": {
+        "litellmProviders": [
+          "deepseek"
+        ],
+        "litellmSourceDomains": [
+          "deepseek.com"
+        ],
+        "modelsDevProviders": [
+          "deepseek"
+        ]
+      }
+    },
+    {
+      "vendor": "moonshot",
+      "sourceId": "moonshot.pricing",
+      "label": "Moonshot（Kimi）",
+      "required": true,
+      "officialPages": [
+        "https://platform.kimi.ai/docs/pricing/chat"
+      ],
+      "priceProducts": [
+        "moonshot-api"
+      ],
+      "fetchMode": "html-mdx",
+      "parser": "kimi",
+      "idPattern": "\\bkimi-[a-z0-9][a-z0-9.\\-]*\\b",
+      "ignore": "^kimi-(?:ai-|api$|api-|code-cli|context|in-|platform|vision-model|for-coding$)",
+      "firstParty": {
+        "litellmProviders": [
+          "moonshot"
+        ],
+        "litellmSourceDomains": [
+          "kimi.ai",
+          "moonshot.ai"
+        ],
+        "modelsDevProviders": [
+          "moonshotai"
+        ]
+      }
+    },
+    {
+      "vendor": "minimax",
+      "sourceId": "minimax.pricing",
+      "label": "MiniMax",
+      "required": true,
+      "officialPages": [
+        "https://platform.minimax.io/docs/pricing/overview"
+      ],
+      "priceProducts": [
+        "minimax-api"
+      ],
+      "fetchMode": "markdown",
+      "parser": "minimax",
+      "idPattern": "\\bMiniMax-[A-Za-z0-9][A-Za-z0-9.\\-]*\\b",
+      "ignore": "^MiniMax-(?:Internal|H3|Image|Hailuo)",
+      "firstParty": {
+        "litellmProviders": [
+          "minimax"
+        ],
+        "litellmSourceDomains": [
+          "minimax.io"
+        ],
+        "modelsDevProviders": [
+          "minimax"
+        ]
+      }
+    },
+    {
+      "vendor": "xai",
+      "sourceId": "xai.pricing",
+      "label": "xAI（Grok）",
+      "required": true,
+      "officialPages": [
+        "https://docs.grok.com/developers/pricing"
+      ],
+      "secondaryPages": [
+        "https://docs.grok.com/build/agents-window/models-and-pricing"
+      ],
+      "priceProducts": [
+        "xai-api"
+      ],
+      "fetchMode": "markdown",
+      "parser": "xai",
+      "idPattern": "\\bgrok-[a-z0-9][a-z0-9.\\-]*\\b",
+      "ignore": "^grok-(?:imagine|voice)",
+      "firstParty": {
+        "litellmProviders": [
+          "xai"
+        ],
+        "litellmSourceDomains": [
+          "x.ai",
+          "grok.com"
+        ],
+        "modelsDevProviders": [
+          "xai"
+        ]
+      },
+      "note": "grok-* API 价以 docs.grok.com/developers/pricing 为第一主源；Grok Build 产品档（Fast/500k/Composer）归 product=cursor，不混入 xai-api。"
+    },
+    {
+      "vendor": "zai",
+      "sourceId": "zai.pricing",
+      "label": "Z.ai（GLM 全球站）",
+      "required": true,
+      "officialPages": [
+        "https://docs.z.ai/guides/overview/pricing"
+      ],
+      "priceProducts": [
+        "zai-api"
+      ],
+      "fetchMode": "markdown",
+      "parser": "zai",
+      "idPattern": "\\bglm-[a-z0-9][a-z0-9.\\-]*\\b",
+      "ignore": "^glm-(?:image|asr|ocr)|^glm-4\\.[0-9]+v|cogview|cogvideo|clearance",
+      "firstParty": {
+        "litellmProviders": [
+          "zai"
+        ],
+        "litellmSourceDomains": [
+          "z.ai"
+        ],
+        "modelsDevProviders": [
+          "zai"
+        ]
+      },
+      "note": "zai（全球站 z.ai）与 zhipuai（中国站）区分；LiteLLM zai 白名单内也存在 source 指向 vercel.com 的行，必须同时校验来源域名。models.dev zai 行的 cache_write=0 不当作官方免写费。"
+    },
+    {
+      "vendor": "meta",
+      "sourceId": "meta.pricing",
+      "label": "Meta（Muse 模型）",
+      "required": true,
+      "officialPages": [
+        "https://dev.meta.ai/docs/pricing-rate-limits"
+      ],
+      "priceProducts": [
+        "meta-api"
+      ],
+      "fetchMode": "markdown",
+      "parser": "meta",
+      "idPattern": "\\bmuse-(?:wonder|spark|ember)-[a-z0-9.\\-]+\\b",
+      "ignore": "-contributor$|^muse-(?:image|video)",
+      "firstParty": {
+        "litellmProviders": [
+          "meta"
+        ],
+        "litellmSourceDomains": [
+          "meta.ai",
+          "meta.com"
+        ],
+        "modelsDevProviders": [
+          "meta"
+        ]
+      },
+      "note": "Meta 第一方 provider 在 LiteLLM 为 meta、在 models.dev 为 meta（旧七家白名单曾把真第一方漏判为非官方）。"
+    },
+    {
+      "vendor": "amazon",
+      "sourceId": "amazon.pricing",
+      "label": "Amazon（Bedrock 自有 Ergo 模型）",
+      "required": true,
+      "officialPages": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html"
+      ],
+      "priceProducts": [
+        "amazon-bedrock"
+      ],
+      "fetchMode": "markdown-preferred",
+      "parser": "amazon",
+      "idPattern": "\\b(?:global\\.|us\\.)?amazon\\.ergo-[a-z0-9.\\-]+\\b",
+      "ignore": "",
+      "firstParty": {
+        "litellmProviders": [
+          "bedrock",
+          "bedrock_converse",
+          "amazon_nova"
+        ],
+        "litellmKeyModelPrefix": "amazon.",
+        "litellmSourceDomains": [
+          "aws.amazon.com",
+          "amazon.com"
+        ],
+        "modelsDevProviders": [
+          "amazon-bedrock"
+        ]
+      },
+      "note": "Amazon 自有模型在 Bedrock 上的第一方行键名必须属于 Amazon 自有模型（model id 含 amazon. 前缀），不能把 Bedrock 托管的 Anthropic/OpenAI 第三方模型算作 Amazon 自有价。参考源比对只作线索。"
+    }
+  ],
+  "productSources": {
+    "cursor": {
+      "sourceId": "cursor.product",
+      "priceProducts": [
+        "cursor"
+      ],
+      "summary": {
+        "sourceId": "cursor.summary",
+        "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+        "fetchMode": "markdown",
+        "parser": "grok-build-summary"
+      },
+      "modelIndex": {
+        "sourceId": "cursor.model-index",
+        "url": "https://docs.grok.com/llms.txt",
+        "fetchMode": "text",
+        "parser": "llms-txt-links"
+      },
+      "modelPage": {
+        "sourceId": "cursor.model-page",
+        "urlPrefix": "https://docs.grok.com/build/agents-window/models/",
+        "fetchMode": "html",
+        "parser": "grok-build-model",
+        "discoverySourceId": "cursor.model-index",
+        "note": "urlPrefix 只用于验证从索引或官方页面发现的专页链接，不得据此猜测专页存在；必须检查 HTTP 状态与最终 URL。"
+      }
+    }
+  },
+  "vendorChecks": {
+    "openai": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://developers.openai.com/api/docs/pricing.md"
+      ],
+      "modelsSeen": [
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4o",
+        "gpt-4o-mini",
+        "gpt-5.1",
+        "gpt-5.2",
+        "gpt-5.2-pro",
+        "gpt-5.3-codex",
+        "gpt-5.4",
+        "gpt-5.4-mini",
+        "gpt-5.4-nano",
+        "gpt-5.4-pro",
+        "gpt-5.5",
+        "gpt-5.5-pro",
+        "gpt-5.6-luna",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-6-astra",
+        "gpt-6-luna",
+        "gpt-6-sol",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.3-astra"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 7 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "anthropic": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://platform.claude.com/docs/en/about-claude/pricing.md"
+      ],
+      "modelsSeen": [
+        "claude-fable-5",
+        "claude-fable-5-1",
+        "claude-fable-5-2",
+        "claude-haiku-4-5",
+        "claude-haiku-5-5",
+        "claude-opus-4",
+        "claude-opus-4-1",
+        "claude-opus-4-5",
+        "claude-opus-4-6",
+        "claude-opus-4-7",
+        "claude-opus-4-8",
+        "claude-opus-5",
+        "claude-opus-5-5",
+        "claude-opus-5-6",
+        "claude-sonnet-4",
+        "claude-sonnet-4-5",
+        "claude-sonnet-4-6",
+        "claude-sonnet-5",
+        "claude-sonnet-5-5",
+        "claude-sonnet-5-6"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 2 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "google": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://ai.google.dev/gemini-api/docs/pricing"
+      ],
+      "modelsSeen": [
+        "gemini-2.5-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite",
+        "gemini-3.1-pro-preview",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-4-carbon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-helium"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=google-markdown-html（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 2 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 6 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "deepseek": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://api-docs.deepseek.com/quick_start/pricing.md"
+      ],
+      "modelsSeen": [
+        "deepseek-flash",
+        "deepseek-v4-flash",
+        "deepseek-v4-flash-vision-exp",
+        "deepseek-v4-pro"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 0 个，已在 CSV aliases 覆盖 2 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "moonshot": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://platform.kimi.ai/docs/pricing/chat"
+      ],
+      "modelsSeen": [
+        "kimi-k2.6",
+        "kimi-k2.7-code",
+        "kimi-k2.7-code-highspeed",
+        "kimi-k3",
+        "kimi-k3.1-pro",
+        "kimi-k3.1-pro-highspeed",
+        "kimi-k3.2-flash"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（Kimi 价表在 HTML 内联编译 MDX DocTable 中（.md 端点 tbody 为空））。页面另有待评估候选 3 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "minimax": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://platform.minimax.io/docs/pricing/overview.md"
+      ],
+      "modelsSeen": [
+        "MiniMax-M3.1-Flash",
+        "MiniMax-M4",
+        "MiniMax-M4-Highspeed"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 0 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "xai": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://docs.grok.com/developers/pricing.md"
+      ],
+      "modelsSeen": [
+        "grok-4.20-0309-non-reasoning",
+        "grok-4.20-0309-reasoning",
+        "grok-4.20-multi-agent-0309",
+        "grok-4.3",
+        "grok-4.5",
+        "grok-4.6",
+        "grok-4.7"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 3 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "zai": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://docs.z.ai/guides/overview/pricing.md"
+      ],
+      "modelsSeen": [
+        "glm-4-32b-0414-128k",
+        "glm-4.5",
+        "glm-4.5-air",
+        "glm-4.5-airx",
+        "glm-4.5-flash",
+        "glm-4.5-x",
+        "glm-4.6",
+        "glm-4.7",
+        "glm-4.7-flash",
+        "glm-4.7-flashx",
+        "glm-5",
+        "glm-5.1",
+        "glm-5.2",
+        "glm-5.3",
+        "glm-5.3-flash",
+        "glm-5.3-flashx",
+        "glm-5.3-flashx-legal",
+        "glm-5.4"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 14 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "meta": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://dev.meta.ai/docs/pricing-rate-limits.md"
+      ],
+      "modelsSeen": [
+        "muse-ember-1.0",
+        "muse-ember-1.1",
+        "muse-spark-1.1",
+        "muse-spark-1.2",
+        "muse-spark-1.3",
+        "muse-wonder-1.0"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 3 个，已在 CSV aliases 覆盖 0 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    },
+    "amazon": {
+      "checkedAt": "2026-12-28",
+      "pages": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html.md"
+      ],
+      "modelsSeen": [
+        "amazon.ergo-1.0",
+        "global.amazon.ergo-1.0",
+        "us.amazon.ergo-1.0"
+      ],
+      "note": "由 node scripts/probe.mjs --vendor-scan 于 2026-12-28 实时抓取官方页 HTTP 200 后从价格表解析确认（fetchMode=markdown-preferred（markdown 模式优先 .md，失败回退原页））。页面另有待评估候选 0 个，已在 CSV aliases 覆盖 2 个，CSV 历史/降级型号 0 个（仅为本次扫描留痕；后续以最新 --vendor-scan 输出复核）。"
+    }
+  }
+}

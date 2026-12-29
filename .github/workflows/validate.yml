@@ -1,0 +1,38 @@
+name: validate-price-card
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate CSV contract and freshness
+        run: node scripts/validate.mjs
+
+      - name: Check canonical formatting (no rewrite)
+        run: node scripts/format-csv.mjs --check
+
+      - name: Run tests (includes Python csv cross-check)
+        run: node --test tests/*.test.mjs
+
+      - name: Read-only probe check (network reference sources)
+        # 探针联网拉取 LiteLLM / models.dev，只检查本地过期、覆盖缺口与历史证据断链；
+        # 参考源价格差异本身不阻断发布。若因外部网络波动失败，以 validate.mjs 和测试的硬门槛为准。
+        run: node scripts/probe.mjs --check
+        continue-on-error: true

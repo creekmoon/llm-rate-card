@@ -1,0 +1,7 @@
+* text=auto eol=lf
+# price-card.csv 的 blob 与发布原始下载必须逐字节保持 CRLF：
+# 用 text eol=crlf 会让 git 把仓库存储 blob 归一化为 LF（raw 下载变 LF）；用 -text 禁止转换、原样保存 CRLF，并保留文本 diff。
+price-card.csv -text diff
+*.png binary
+*.jpg binary
+*.ico binary

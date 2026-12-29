@@ -1,0 +1,13 @@
+{
+  "name": "llm-rate-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "维护脚本入口（private=true，永不发布到 npm；对外唯一数据产物仅为根目录 price-card.csv）",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "probe": "node scripts/probe.mjs",
+    "format": "node scripts/format-csv.mjs"
+  }
+}
