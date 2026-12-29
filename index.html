@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token 价格天梯</title>
+  <meta name="description" content="大模型 Token 价格天梯。四项单价同屏对比，支持排序、筛选、行内证据和 CSV 下载。">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#leaderboard">跳到价格天梯</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="LLM Rate Card 首页"><span class="brand-mark" aria-hidden="true">L</span><span class="brand-name">LLM Rate Card</span></a>
+      <nav class="main-nav" aria-label="页面导航">
+        <a class="active" href="#leaderboard" aria-current="page">价格天梯</a>
+        <a href="https://github.com/creekmoon/llm-rate-card" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="revision" title="价卡修订号"><span class="status-dot" aria-hidden="true"></span><span id="revision">读取价卡…</span></div>
+    </div>
+  </header>
+
+  <main class="page-shell" id="main-content">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div class="heading-copy">
+        <h1 id="page-title">价格天梯</h1>
+      </div>
+      <div class="heading-actions">
+        <button class="button button-secondary" id="share-view" type="button">复制链接</button>
+        <a class="button button-primary" href="price-card.csv" download>下载 CSV</a>
+      </div>
+    </section>
+
+    <section class="controls" id="controls" aria-label="比较范围筛选">
+      <div class="filter-grid" id="secondary-filters">
+        <label class="field search-field" for="search-input"><span>搜索</span><input id="search-input" type="search" placeholder="模型 / 厂商" autocomplete="off" spellcheck="false"></label>
+        <label class="field" for="platform-select"><span>产品</span><select id="platform-select"><option value="api">API / Bedrock</option><option value="cursor">Cursor</option><option value="all">全部产品</option></select></label>
+        <label class="field" for="tier-select"><span>档位</span><select id="tier-select"><option value="base">Standard / Peak</option><option value="fast">Fast</option><option value="long">长上下文</option><option value="all">全部档位</option></select></label>
+        <label class="field" for="vendor-select"><span>厂商</span><select id="vendor-select"><option value="all">全部厂商</option></select></label>
+        <label class="field" for="region-select"><span>区域</span><select id="region-select"><option value="global">全球</option><option value="us">美国</option><option value="all">全部区域</option></select></label>
+        <label class="checkbox-field" for="legacy-toggle"><input id="legacy-toggle" type="checkbox"><span>含历史</span></label>
+        <button class="text-button" id="reset-filters" type="button">重置</button>
+      </div>
+      <button class="button button-secondary filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="secondary-filters">展开筛选</button>
+      <div class="scope-row"><p id="result-count" aria-live="polite">正在读取…</p></div>
+    </section>
+
+    <section class="leaderboard-section" id="leaderboard" aria-labelledby="board-title">
+      <div class="board-heading">
+        <div><h2 id="board-title">输入天梯</h2><p id="board-caption">USD / 1M tokens</p></div>
+        <p class="comparison-summary" id="comparison-summary"></p>
+      </div>
+
+      <div class="state-region" id="loading-state" role="status" aria-label="正在加载价卡">
+        <div class="skeleton-row"><span></span><span></span><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="state-region message-state" id="error-state" hidden>
+        <h3>加载失败</h3><p id="error-message">请检查网络后重试。</p><button class="button button-primary" id="retry-load" type="button">重试</button>
+      </div>
+      <div class="state-region message-state" id="empty-state" hidden>
+        <h3>无匹配结果</h3><button class="button button-secondary" id="empty-reset" type="button">清空筛选</button>
+      </div>
+
+      <div class="comparison-scroll" id="comparison-scroll">
+        <table class="comparison-table" id="comparison-table">
+          <caption class="sr-only">大模型输入、输出、缓存读取、缓存写入价格天梯</caption>
+          <colgroup>
+            <col class="col-rank"><col class="col-model"><col class="col-unit"><col class="col-unit"><col class="col-cache"><col class="col-cache-write"><col class="col-product"><col class="col-long"><col class="col-date"><col class="col-expand">
+          </colgroup>
+          <thead><tr>
+            <th scope="col">#</th>
+            <th scope="col">模型 / 厂商</th>
+            <th scope="col" id="sort-input" aria-sort="ascending"><button type="button" data-sort-key="input">输入 <span>↕</span></button></th>
+            <th scope="col" id="sort-output"><button type="button" data-sort-key="output">输出 <span>↕</span></button></th>
+            <th scope="col" id="sort-cache_read"><button type="button" data-sort-key="cache_read">缓存读 <span>↕</span></button></th>
+            <th scope="col" id="sort-cache_write"><button type="button" data-sort-key="cache_write">缓存写 <span>↕</span></button></th>
+            <th scope="col">产品 / 档位</th><th scope="col">长档</th><th scope="col">核查</th><th scope="col"><span class="sr-only">详情</span></th>
+          </tr></thead>
+          <tbody id="comparison-body"></tbody>
+        </table>
+      </div>
+      <p class="unpriced-note" id="unpriced-note" hidden></p>
+      <div class="list-footer" id="list-footer" hidden><p id="list-position"></p><button class="button button-secondary" id="load-more" type="button">再显示 30 个</button></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer"><span>公开牌价</span><a href="https://github.com/creekmoon/llm-rate-card" target="_blank" rel="noreferrer">更新规则 <span aria-hidden="true">↗</span></a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

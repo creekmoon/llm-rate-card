@@ -12,7 +12,7 @@ const readJson = (name) => JSON.parse(readRepo(name));
 const RULE = readRepo('rules/价卡更新_rule.md');
 const COVERAGE = readJson('config/coverage.json');
 const REFERENCES = readJson('config/probe-sources.json');
-const SKIPPED_DIRS = new Set(['.git', '.tmp', '.probe-cache', 'node_modules']);
+const SKIPPED_DIRS = new Set(['.git', '.tmp', '.probe-cache', 'node_modules', 'artifacts']);
 const TEXT_EXTENSION = /\.(?:md|mjs|json|ya?ml|csv|txt)$/i;
 const PARSER_IMPLEMENTATIONS = {
   openai: 'parseOpenAIPricing', anthropic: 'parseAnthropicPricing', google: 'parseGooglePricing',
