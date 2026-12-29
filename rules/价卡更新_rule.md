@@ -41,7 +41,7 @@ alwaysApply: false
 2. 只修改本次范围内的数据；未触碰行没有批量刷新价格、来源或 `checked_at`。
 3. `price-card.csv`、来源配置、`vendorChecks` 与 `CHANGELOG.md` 按实际变化同步。
 4. 第四节全部验证命令通过；未解决项已单独报告。
-5. 未经用户明确授权，不 commit、打 tag、推送或发布 Release。
+5. 未经用户明确授权，不 commit、手动打 tag、推送或手动发布 Release；推送到 `main` 后由 `release.yml` 按既定规则自动创建不可变 Release。
 
 只完成抓取、只生成候选报告、只修改解析器，均不等于价卡更新完成。
 
@@ -226,6 +226,14 @@ node scripts/probe.mjs --check
 - 真实官方变化导致金样失败时，只更新本次证据直接影响的断言，并在同一 diff 中保留对应 CSV、证据和 `CHANGELOG.md`；不得借“未来会调价”提前改金样，也不得为通过测试删除价格、匹配键或长上下文断言。
 - 若只改文档/配置/脚本，额外核对 `git diff -- price-card.csv` 为空，且文件 SHA256 未变化。
 - 检查 `git diff`，确认没有临时缓存、私有路径、仓外修改或无关数据变化。
+
+#### 自动 Release 边界（推送到 `main` 后）
+
+- `price-card.csv` 或发布脚本/工作流变更推送到 `main` 后，由 `.github/workflows/release.yml` 执行发布；Agent 仍须先取得用户对推送的明确授权，不得手动补打或移动 Tag。
+- Release 前置门禁包含四项完整验证，其中 `probe.mjs --check` 在发布工作流中为硬门禁（不像 `validate.yml` 允许容错），任一失败均不发布。
+- CSV 字节变化必须同步推进 `card_revision`；只改文档或脚本而 CSV 字节不变时不推进版本号。
+- 已存在的 `card-<card_revision>` 只有在远端 Tag 存在且 Release 附件 CSV 的 SHA256 与当前完全一致时才幂等跳过；Tag 或附件不一致、或仅有 Tag 没有 Release 时一律报错停止，禁止覆盖或复用。
+- Release Notes 由发布前后 CSV 按 `price_id` 差异自动生成；若因旧修订未发布而积压，以当前 CSV 为唯一发布源，不回退补发旧提交。
 
 ### 第 7 步：按固定结果契约汇报
 

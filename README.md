@@ -30,7 +30,7 @@
 
 - **直接查看**：下载后可导入 Excel / WPS，也可以直接用文本编辑器打开。
 - **程序读取**：文件为 UTF-8 无 BOM、逗号分隔、CRLF 行尾，任意语言的标准 CSV 解析器均可读取，无需安装本仓库依赖。
-- **固定版本**：生产使用建议将下载地址中的 `main` 换成具体 tag 或 commit，避免后续修订影响现有数据快照；同一发布版本不会原地覆盖。
+- **固定版本**：生产使用建议从 [GitHub Releases](https://github.com/creekmoon/llm-rate-card/releases) 下载对应版本的 CSV，或将下载地址中的 `main` 换成具体 tag 或 commit。每个 `card_revision` 对应一个 `card-<card_revision>` 不可变 Release，由工作流自动校验并发布，不会原地覆盖。
 - **字段说明**：阅读 [价卡格式_rule.md](./rules/价卡格式_rule.md) 获取完整字段、价格状态和长上下文规则。注意 `unpriced` 表示官方未单列价格，不等于免费；同一模型在不同 `product` 下的价格不能混用。
 
 维护者与 Agent 更新入口：[AGENTS.md](./AGENTS.md)、[价卡更新_rule.md](./rules/价卡更新_rule.md)。许可证：[MIT](./LICENSE)，价格事实归各厂商所有。
