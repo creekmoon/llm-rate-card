@@ -20,7 +20,7 @@
 - **不写入私有数据**：不要提交用量 CSV、会话记录、API Key、Cookie、凭据、本机绝对路径或临时抓取缓存。
 - **探针只读**：`scripts/probe.mjs` 绝不自动改写 `price-card.csv` 或 `config/*.json`；临时输出只写 `.probe-cache/`。
 - **证据诚实**：`source_url` 只能写本次实际打开并读到内容的公开 URL；`checked_at` 只能写真实核对日期。参考源只作线索或严格筛选后的第一方历史证据，不能批量覆盖当前官方价。
-- **发布权限**：是否 commit、打 tag、推送远端或创建 Release 由用户明确决定。
+- **发布权限**：是否 commit、手动打 tag、推送远端或手动创建 Release 由用户明确决定。工作流配置获批准后，推送到 `main` 触发的 `release.yml` 自动发布对应 `card_revision` 属于既定发布机制；Agent 不得手动改标签或覆盖已发布 Release。
 
 ## 修改后必跑验证
 

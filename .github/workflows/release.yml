@@ -1,0 +1,107 @@
+name: release-price-card
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'price-card.csv'
+      - 'scripts/release.mjs'
+      - 'scripts/lib/csv.mjs'
+      - 'tests/release.test.mjs'
+      - '.github/workflows/release.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'price-card.csv'
+      - 'scripts/release.mjs'
+      - 'scripts/lib/csv.mjs'
+      - 'tests/release.test.mjs'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只校验并预览 Release Notes，不创建 Release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-card-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate CSV contract and freshness
+        run: node scripts/validate.mjs
+
+      - name: Check canonical formatting (no rewrite)
+        run: node scripts/format-csv.mjs --check
+
+      - name: Run all tests
+        run: node --test tests/*.test.mjs
+
+      - name: Read-only probe gate
+        run: node scripts/probe.mjs --check
+
+      - name: Plan release decision
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release.mjs plan
+
+      - name: Generate and preview release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIOUS_TAG: ${{ steps.plan.outputs.previous_tag }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          SHOULD_RELEASE: ${{ steps.plan.outputs.should_release }}
+        run: |
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          if [ -n "$PREVIOUS_TAG" ]; then
+            node scripts/release.mjs notes --previous-tag "$PREVIOUS_TAG" --output "$NOTES_FILE"
+          else
+            node scripts/release.mjs notes --output "$NOTES_FILE"
+          fi
+          echo "## Release decision: $TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "- should_release: \`$SHOULD_RELEASE\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- event: \`${GITHUB_EVENT_NAME}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          cat "$NOTES_FILE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create immutable GitHub Release
+        if: (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && steps.plan.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            price-card.csv
+
+      - name: Verify tag target and asset bytes
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          CSV_SHA256="$(sha256sum price-card.csv | cut -d ' ' -f1)"
+          node scripts/release.mjs verify --tag "$TAG" --sha "$GITHUB_SHA" --csv-sha256 "$CSV_SHA256"
