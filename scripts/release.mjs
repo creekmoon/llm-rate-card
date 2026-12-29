@@ -250,12 +250,16 @@ function withTempDir(callback) {
 
 function tryRun(command, args) {
   try {
-    return { ok: true, stdout: runCommand(command, args), stderr: '' };
+    return { ok: true, status: 0, stdout: runCommand(command, args), stderr: '', message: '' };
   } catch (error) {
+    const stdout = error.stdout == null ? '' : (Buffer.isBuffer(error.stdout) ? error.stdout.toString('utf8') : String(error.stdout));
+    const stderr = error.stderr == null ? '' : (Buffer.isBuffer(error.stderr) ? error.stderr.toString('utf8') : String(error.stderr));
     return {
       ok: false,
-      stdout: error.stdout?.toString?.() || '',
-      stderr: error.stderr?.toString?.() || String(error.message || error),
+      status: typeof error.status === 'number' ? error.status : -1,
+      stdout,
+      stderr,
+      message: String(error.message || error),
     };
   }
 }
@@ -267,16 +271,16 @@ function isNotFoundError(stderr) {
 function remoteTagExists(tag) {
   const result = tryRun('git', ['ls-remote', '--exit-code', '--tags', 'origin', `refs/tags/${tag}`]);
   if (result.ok) return { exists: result.stdout.trim().length > 0, stdout: result.stdout };
-  // git ls-remote 在未匹配时退出码为 2，且无 stderr。
-  if (result.stderr.trim() === '' && result.stdout.trim() === '') return { exists: false, stdout: '' };
-  throw new Error(`查询远端 Tag ${tag} 失败：${result.stderr.trim() || '未知错误'}`);
+  // git ls-remote --exit-code 未匹配时退出码固定为 2，stdout/stderr 均为空。
+  if (result.status === 2) return { exists: false, stdout: '' };
+  throw new Error(`查询远端 Tag ${tag} 失败：${result.stderr.trim() || result.message}`);
 }
 
 function remoteReleaseExists(tag) {
   const result = tryRun('gh', ['release', 'view', tag, '--json', 'tagName']);
   if (result.ok) return true;
   if (isNotFoundError(result.stderr)) return false;
-  throw new Error(`查询 Release ${tag} 失败：${result.stderr.trim()}`);
+  throw new Error(`查询 Release ${tag} 失败：${result.stderr.trim() || result.message}`);
 }
 
 function downloadReleaseAsset(tag) {
@@ -292,7 +296,7 @@ function latestPublishedTag() {
   const result = tryRun('gh', ['release', 'view', '--json', 'tagName', '--jq', '.tagName']);
   if (result.ok) return result.stdout.trim() || null;
   if (isNotFoundError(result.stderr)) return null;
-  throw new Error(`查询最新 Release 失败：${result.stderr.trim()}`);
+  throw new Error(`查询最新 Release 失败：${result.stderr.trim() || result.message}`);
 }
 
 function parseArgs(argv) {
@@ -327,7 +331,9 @@ function commandPlan() {
   let previousRevision = null;
   let csvChanged = false;
   if (parentSha) {
-    csvChanged = !tryRun('git', ['diff', '--quiet', parentSha, 'HEAD', '--', 'price-card.csv']).ok;
+    const diffResult = tryRun('git', ['diff', '--quiet', parentSha, 'HEAD', '--', 'price-card.csv']);
+    if (!diffResult.ok && diffResult.status !== 1) throw new Error(`检查 CSV 差异失败：${diffResult.stderr || diffResult.message}`);
+    csvChanged = diffResult.status === 1;
     const parentCsv = tryRun('git', ['show', `${parentSha}:price-card.csv`]);
     if (parentCsv.ok) previousRevision = revisionOf(parsePriceCard(parentCsv.stdout));
   }
